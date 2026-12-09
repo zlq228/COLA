@@ -101,11 +101,13 @@ public class MetricGatewayImpl implements MetricGateway {
         SharingMetric sharingMetric = new SharingMetric();
         PatentMetric patentMetric = new PatentMetric();
         PaperMetric paperMetric = new PaperMetric();
+        OpenSourceMetric openSourceMetric = new OpenSourceMetric();
         List<SubMetric> subMetricList = new ArrayList<>();
         subMetricList.add(ataMetric);
         subMetricList.add(sharingMetric);
         subMetricList.add(patentMetric);
         subMetricList.add(paperMetric);
+        subMetricList.add(openSourceMetric);
         metricDOList.forEach(metricDO -> {
             String json = metricDO.getMetricItem();
             switch (SubMetricType.valueOf(metricDO.getSubMetric())){
@@ -120,6 +122,10 @@ public class MetricGatewayImpl implements MetricGateway {
                     break;
                 case Paper:
                     paperMetric.addMetricItem(PaperMetricItem.valueOf(json));
+                    break;
+                case OpenSource:
+                    openSourceMetric.addMetricItem(OpenSourceMetricItem.valueOf(json));
+                    break;
                 default:
                     log.error("illegal SubMetric type: " + metricDO.getSubMetric());
             }

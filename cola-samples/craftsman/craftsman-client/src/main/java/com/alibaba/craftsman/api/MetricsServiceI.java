@@ -4,6 +4,7 @@ import com.alibaba.cola.dto.MultiResponse;
 import com.alibaba.cola.dto.Response;
 import com.alibaba.craftsman.dto.*;
 import com.alibaba.craftsman.dto.clientobject.ATAMetricCO;
+import com.alibaba.craftsman.dto.clientobject.OpenSourceMetricCO;
 
 /**
  * MetricsServiceI
@@ -21,4 +22,8 @@ public interface MetricsServiceI {
     Response addCodeReviewMetric(CodeReviewMetricAddCmd cmd);
     Response deleteMetric(MetricDeleteCmd cmd);
     MultiResponse<ATAMetricCO> listATAMetrics(ATAMetricQry ataMetricQry);
+
+    Response addOpenSourceMetric(OpenSourceMetricAddCmd opensourceMetricAddCmd);
+
+    MultiResponse<OpenSourceMetricCO> listOpenSourceMetrics(OpenSourceMetricQry openSourceMetricQry);
 }
