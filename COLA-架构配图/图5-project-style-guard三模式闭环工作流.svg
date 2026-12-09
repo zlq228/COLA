@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 724" width="1360" height="724" role="img" aria-labelledby="title desc">
+  <title id="title">图 5：project-style-guard Skill 三模式闭环工作流</title>
+  <desc id="desc">展示 project-style-guard Skill 的三模式闭环工作流：冷启动阶段通过 Mode A 风格沉淀提炼 7 项隐性约定并落盘 AGENTS.md 项目宪法；日常迭代阶段围绕 AGENTS.md 经由 Mode B 依规编码、硬护栏验收与 Mode C 规范体检，再将新约定增量回写至 AGENTS.md 形成持续演进闭环。</desc>
+
+  <defs>
+    <!-- 柔和阴影（与图 1、图 2 保持统一视觉体系） -->
+    <filter id="outerShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="nodeShadow" x="-6%" y="-10%" width="112%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.055"/>
+    </filter>
+    <filter id="hubShadow" x="-6%" y="-10%" width="112%" height="132%">
+      <feDropShadow dx="0" dy="5" stdDeviation="10" flood-color="#b45309" flood-opacity="0.14"/>
+    </filter>
+
+    <!-- 细微背景点阵 -->
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#cbd5e1" opacity="0.45"/>
+    </pattern>
+
+    <!-- 精准锐利箭头 -->
+    <marker id="arrSlate" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrOlive" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#4d7c0f"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9.5" markerHeight="9.5" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#6d28d9"/>
+    </marker>
+  </defs>
+
+  <style>
+    .font-sans {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+    .font-mono {
+      font-family: "SF Mono", ".SF NS Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+    }
+    .card-title {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 16.8px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .hub-title {
+      font-family: "SF Mono", ".SF NS Mono", "JetBrains Mono", "Menlo", "Consolas", "PingFang SC", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .card-sub {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 13.2px;
+      font-weight: 500;
+      fill: #334155;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .code-inline {
+      font-family: "SF Mono", ".SF NS Mono", "Menlo", "Consolas", monospace;
+      font-size: 12.6px;
+      font-weight: 600;
+    }
+    .pill-text {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 11.4px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .edge-label {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 12.8px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .zone-label {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      dominant-baseline: central;
+    }
+    .legend-text {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 12.2px;
+      font-weight: 500;
+      fill: #334155;
+      dominant-baseline: central;
+    }
+  </style>
+
+  <!-- 纯白底衬 -->
+  <rect x="0" y="0" width="1360" height="724" fill="#ffffff"/>
+
+  <!-- 外层浅灰蓝圆角画板 -->
+  <rect x="20" y="16" width="1320" height="692" rx="18" fill="#f6f8fb" stroke="#d8e1eb" stroke-width="1.5" filter="url(#outerShadow)"/>
+  <rect x="21" y="76" width="1318" height="572" fill="url(#dotGrid)" opacity="0.6"/>
+
+  <!-- 顶部标题栏 -->
+  <rect x="48" y="37" width="4.5" height="24" rx="2.25" fill="#2563eb"/>
+  <text x="64" y="49" class="font-sans" font-size="18.5" font-weight="700" fill="#0f172a" dominant-baseline="central">
+    图 5：<tspan class="font-mono" font-size="17.8">project-style-guard</tspan> Skill 三模式闭环工作流
+  </text>
+  <text x="1312" y="49" class="font-sans" font-size="12.5" font-weight="500" fill="#64748b" text-anchor="end" dominant-baseline="central">
+    冷启动沉淀 → 落盘项目宪法 → 依规编码与验收 → 体检回写演进
+  </text>
+  <line x1="48" y1="75" x2="1312" y2="75" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- ================= 阶段分组淡底框 ================= -->
+  <!-- 阶段 1：冷启动沉淀区 -->
+  <rect x="56" y="92" width="1248" height="136" rx="14" fill="#eff6ff" fill-opacity="0.38" stroke="#bfdbfe" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect x="76" y="81" width="198" height="22" rx="11" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="175" y="92" class="pill-text" fill="#1e40af">阶段 1 · 冷启动沉淀（Mode A）</text>
+
+  <!-- 阶段 2：日常迭代闭环区（标题胶囊居中，完全避开左右两条竖向连线） -->
+  <rect x="56" y="446" width="1248" height="170" rx="14" fill="#ecfdf5" fill-opacity="0.36" stroke="#a7f3d0" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect x="530" y="435" width="300" height="22" rx="11" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="680" y="446" class="pill-text" fill="#065f46">阶段 2 · 日常迭代闭环（Mode B → 验收 → Mode C）</text>
+
+  <!-- ================= 连线与箭头层 ================= -->
+
+  <!-- 1. 节点 A -> 节点 B -->
+  <line x1="410" y1="164" x2="494" y2="164" stroke="#475569" stroke-width="2.4" marker-end="url(#arrSlate)"/>
+
+  <!-- 2. 节点 B -> 节点 C -->
+  <line x1="862" y1="164" x2="946" y2="164" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <!-- 3. 节点 C -> 核心枢纽 D（沉淀落盘） -->
+  <path d="M 1112 208 L 1112 292 Q 1112 314 1090 314 L 904 314" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+  <g>
+    <rect x="944" y="274" width="142" height="28" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+    <text x="1015" y="288" class="edge-label" fill="#1d4ed8">人工确认并落盘</text>
+  </g>
+
+  <!-- 4. 核心枢纽 D -> 节点 E（读取规范进入 Mode B） -->
+  <path d="M 460 336 L 270 336 Q 248 336 248 358 L 248 480" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <g>
+    <rect x="284" y="296" width="142" height="28" rx="14" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+    <text x="355" y="310" class="edge-label" fill="#0f766e">按宪法约束编码</text>
+  </g>
+
+  <!-- 5. 节点 E -> 节点 F -->
+  <line x1="410" y1="538" x2="494" y2="538" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+  <!-- 6. 节点 F -> 节点 G -->
+  <line x1="862" y1="538" x2="946" y2="538" stroke="#4d7c0f" stroke-width="2.4" marker-end="url(#arrOlive)"/>
+
+  <!-- 7. 节点 G -.-> 核心枢纽 D（紫色虚线闭环：新约定增量回写） -->
+  <path d="M 1112 484 L 1112 380 Q 1112 358 1090 358 L 904 358" fill="none" stroke="#6d28d9" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#arrPurple)"/>
+  <g>
+    <rect x="944" y="372" width="142" height="28" rx="14" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.3"/>
+    <text x="1015" y="386" class="edge-label" fill="#6d28d9">新约定增量回写</text>
+  </g>
+
+  <!-- ================= 七大节点层 ================= -->
+
+  <!-- 节点 1（A）：接手项目 / 缺少规范 -->
+  <g filter="url(#nodeShadow)">
+    <rect x="86" y="120" width="324" height="88" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2.2"/>
+    <rect x="206" y="132" width="84" height="20" rx="10" fill="#e2e8f0"/>
+    <text x="248" y="142" class="pill-text" fill="#334155">触发起点</text>
+    <text x="248" y="175" class="card-title" fill="#1e293b">接手项目 / 缺少规范</text>
+  </g>
+
+  <!-- 节点 2（B）：Mode A：风格沉淀 -->
+  <g filter="url(#nodeShadow)">
+    <rect x="498" y="120" width="364" height="88" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="680" y="149" class="card-title" fill="#1d4ed8">
+      <tspan class="font-mono" font-size="16">Mode A</tspan>：风格沉淀
+    </text>
+    <text x="680" y="180" class="card-sub" fill="#1e3a5f">扫描构建文件 + 典型读写链路</text>
+  </g>
+
+  <!-- 节点 3（C）：提炼 7 项隐性约定 -->
+  <g filter="url(#nodeShadow)">
+    <rect x="950" y="120" width="324" height="88" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+    <text x="1112" y="149" class="card-title" fill="#1d4ed8">提炼 7 项隐性约定</text>
+    <text x="1112" y="180" class="card-sub" fill="#1e3a5f">绑定真实标杆类路径</text>
+  </g>
+
+  <!-- 节点 4（D）：中央核心枢纽 AGENTS.md（项目宪法） -->
+  <g filter="url(#hubShadow)">
+    <rect x="460" y="284" width="440" height="104" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="2.6"/>
+    <rect x="632" y="297" width="96" height="21" rx="10.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.9"/>
+    <text x="680" y="307.5" class="pill-text" fill="#92400e">核心枢纽</text>
+    <text x="680" y="340" class="hub-title" fill="#b45309">
+      AGENTS.md<tspan class="font-sans" font-size="18.5" font-weight="700">（项目宪法）</tspan>
+    </text>
+    <text x="680" y="368" class="card-sub" font-size="12.4" fill="#78350f">沉淀产物 · 编码依据 · 体检回写演进目标</text>
+  </g>
+
+  <!-- 节点 5（E）：Mode B：依规编码 -->
+  <g filter="url(#nodeShadow)">
+    <rect x="86" y="484" width="324" height="108" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2.2"/>
+    <text x="248" y="512" class="card-title" fill="#0f766e">
+      <tspan class="font-mono" font-size="16">Mode B</tspan>：依规编码
+    </text>
+    <text x="248" y="541" class="card-sub" fill="#134e4a">
+      读 <tspan class="code-inline" fill="#0f766e">AGENTS.md</tspan> + 对照标杆类
+    </text>
+    <text x="248" y="566" class="card-sub" fill="#134e4a">按 5 步 SOP 落码</text>
+  </g>
+
+  <!-- 节点 6（F）：硬护栏验收 -->
+  <g filter="url(#nodeShadow)">
+    <rect x="498" y="484" width="364" height="108" rx="12" fill="#f4f9e8" stroke="#3f6212" stroke-width="2.2"/>
+    <rect x="633" y="497" width="94" height="20" rx="10" fill="#ecfccb"/>
+    <text x="680" y="507" class="pill-text" fill="#365314">自动化门禁</text>
+    <text x="680" y="537" class="card-title" fill="#3f6212">硬护栏验收</text>
+    <text x="680" y="566" class="card-sub" fill="#1a2e05">
+      <tspan class="code-inline" fill="#365314">Maven</tspan> 编译 + 单测 + <tspan class="code-inline" fill="#365314">ArchUnit</tspan>
+    </text>
+  </g>
+
+  <!-- 节点 7（G）：Mode C：规范体检 -->
+  <g filter="url(#nodeShadow)">
+    <rect x="950" y="484" width="324" height="108" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="1112" y="518" class="card-title" fill="#6d28d9">
+      <tspan class="font-mono" font-size="16">Mode C</tspan>：规范体检
+    </text>
+    <text x="1112" y="553" class="card-sub" fill="#3b0764">
+      <tspan class="code-inline" fill="#5b21b6">Review diff</tspan> / 发现漂移
+    </text>
+  </g>
+
+  <!-- ================= 起点锚点层（居中于边框线，与图 1 风格完全一致） ================= -->
+  <circle cx="410"  cy="164" r="3.6" fill="#475569" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="862"  cy="164" r="3.6" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="1112" cy="208" r="3.6" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="460"  cy="336" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="410"  cy="538" r="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="862"  cy="538" r="3.6" fill="#4d7c0f" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="1112" cy="484" r="3.8" fill="#6d28d9" stroke="#ffffff" stroke-width="1.4"/>
+
+  <!-- ================= 底部图例栏 ================= -->
+  <line x1="48" y1="646" x2="1312" y2="646" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- 图例 1：主流程 -->
+  <g transform="translate(56, 676)">
+    <line x1="0" y1="0" x2="38" y2="0" stroke="#475569" stroke-width="2.4" marker-end="url(#arrSlate)"/>
+    <circle cx="0" cy="0" r="3.2" fill="#475569" stroke="#f6f8fb" stroke-width="1.2"/>
+    <text x="50" y="0" class="legend-text">实线：主流程推进</text>
+  </g>
+
+  <!-- 图例 2：闭环回写 -->
+  <g transform="translate(230, 676)">
+    <line x1="0" y1="0" x2="38" y2="0" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrPurple)"/>
+    <circle cx="0" cy="0" r="3.2" fill="#6d28d9" stroke="#f6f8fb" stroke-width="1.2"/>
+    <text x="50" y="0" class="legend-text">紫色虚线：闭环回写（增量演进 <tspan class="font-mono" font-size="11.6" fill="#5b21b6" font-weight="600">AGENTS.md</tspan>）</text>
+  </g>
+
+  <!-- 分隔线与模式色标 -->
+  <line x1="636" y1="666" x2="636" y2="686" stroke="#cbd5e1" stroke-width="1.2"/>
+  <g transform="translate(660, 676)">
+    <rect x="0"   y="-6" width="12" height="12" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="18"  y="0" class="legend-text">Mode A 风格沉淀</text>
+
+    <rect x="148" y="-6" width="12" height="12" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+    <text x="166" y="0" class="legend-text">核心宪法</text>
+
+    <rect x="246" y="-6" width="12" height="12" rx="3" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="264" y="0" class="legend-text">Mode B 依规编码</text>
+
+    <rect x="394" y="-6" width="12" height="12" rx="3" fill="#f4f9e8" stroke="#3f6212" stroke-width="1.6"/>
+    <text x="412" y="0" class="legend-text">硬护栏验收</text>
+
+    <rect x="506" y="-6" width="12" height="12" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+    <text x="524" y="0" class="legend-text">Mode C 规范体检</text>
+  </g>
+</svg>

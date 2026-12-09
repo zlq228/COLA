@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>图 1：craftsman 真实 Maven 模块依赖关系图</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      max-width: 1360px;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 840" width="1360" height="840" role="img" aria-labelledby="title desc">
+  <title id="title">图 1：craftsman 真实 Maven 模块依赖关系图</title>
+  <desc id="desc">依据 cola-samples/craftsman 各子模块 pom.xml 声明的真实编译期依赖关系绘制，包含 start、craftsman-adapter、craftsman-app、craftsman-client、craftsman-domain 与 craftsman-infrastructure 六个模块及其直接依赖、传递依赖和依赖倒置（DIP）关系。</desc>
+
+  <defs>
+    <!-- 柔和卡片投影 -->
+    <filter id="outerShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="nodeShadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.055"/>
+    </filter>
+    <filter id="domainShadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#b45309" flood-opacity="0.11"/>
+    </filter>
+
+    <!-- 细微背景点阵 -->
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#cbd5e1" opacity="0.45"/>
+    </pattern>
+
+    <!-- 精准锐利箭头（refX 位于尖端，路径末端已加平直导入段并预留边框间隙） -->
+    <marker id="arrowSlate" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#6d28d9"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9.2" markerHeight="9.2" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowOlive" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#4d7c0f"/>
+    </marker>
+    <marker id="arrowDashed" viewBox="0 0 12 12" refX="10.8" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1.0 1.8 L 10.8 6 L 1.0 10.2 L 3.3 6 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <style>
+    .font-sans {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+    .font-mono {
+      font-family: "SF Mono", ".SF NS Mono", "JetBrains Mono", "Menlo", "Consolas", "PingFang SC", monospace;
+    }
+    .node-title {
+      font-family: "SF Mono", ".SF NS Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+      font-size: 20.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .node-sub {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 13.8px;
+      font-weight: 500;
+      fill: #334155;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .code-inline {
+      font-family: "SF Mono", ".SF NS Mono", "Menlo", "Consolas", monospace;
+      font-size: 13.1px;
+      font-weight: 500;
+    }
+    .badge-text {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      letter-spacing: 0.25px;
+    }
+    .edge-label {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .edge-sub {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 11.8px;
+      font-weight: 500;
+      fill: #475569;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .legend-text {
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      fill: #334155;
+      dominant-baseline: central;
+    }
+  </style>
+
+  <!-- 纯白底衬（防止透明背景在深色模式下失真） -->
+  <rect x="0" y="0" width="1360" height="840" fill="#ffffff"/>
+
+  <!-- 外层浅灰蓝圆角画板 -->
+  <rect x="20" y="16" width="1320" height="808" rx="18" fill="#f6f8fb" stroke="#d8e1eb" stroke-width="1.5" filter="url(#outerShadow)"/>
+  <rect x="21" y="76" width="1318" height="685" fill="url(#dotGrid)" opacity="0.65"/>
+
+  <!-- 顶部标题栏 -->
+  <rect x="48" y="37" width="4.5" height="24" rx="2.25" fill="#2563eb"/>
+  <text x="64" y="49" class="font-sans" font-size="18.5" font-weight="700" fill="#0f172a" dominant-baseline="central">
+    图 1：craftsman 真实 Maven 模块依赖关系图
+  </text>
+  <text x="1312" y="49" class="font-sans" font-size="12.5" font-weight="500" fill="#64748b" text-anchor="end" dominant-baseline="central">
+    依据 <tspan class="font-mono" font-size="11.8" fill="#475569">cola-samples/craftsman/*/pom.xml</tspan> 编译期依赖绘制
+  </text>
+  <line x1="48" y1="75" x2="1312" y2="75" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- ================= 依赖箭头层 ================= -->
+
+  <!-- 1. start -> craftsman-adapter（直接依赖，实线） -->
+  <line x1="700" y1="164" x2="700" y2="210" stroke="#475569" stroke-width="2.4" marker-end="url(#arrowSlate)"/>
+  <g>
+    <rect x="724" y="175" width="78" height="26" rx="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+    <text x="763" y="188" class="edge-label" fill="#475569">启动装配</text>
+  </g>
+
+  <!-- 2. craftsman-adapter -> craftsman-app（直接依赖，实线） -->
+  <line x1="700" y1="284" x2="700" y2="330" stroke="#475569" stroke-width="2.4" marker-end="url(#arrowSlate)"/>
+  <g>
+    <rect x="724" y="295" width="78" height="26" rx="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+    <text x="763" y="308" class="edge-label" fill="#475569">转发请求</text>
+  </g>
+
+  <!-- 3. craftsman-app -> craftsman-client（直接依赖，实线，紫色弧线 + 末端竖直导入段） -->
+  <path d="M 440 371 C 308 371, 238 400, 238 468 L 238 486" fill="none" stroke="#6d28d9" stroke-width="2.4" marker-end="url(#arrowPurple)"/>
+  <g>
+    <rect x="130" y="368" width="136" height="30" rx="15" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+    <text x="198" y="383" class="edge-label" fill="#6d28d9">
+      实现 <tspan class="code-inline" font-size="12.6" fill="#6d28d9" font-weight="600">ServiceI</tspan>
+    </text>
+  </g>
+
+  <!-- 4. craftsman-app -.-> craftsman-domain（传递依赖，虚线） -->
+  <line x1="700" y1="408" x2="700" y2="486" stroke="#64748b" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arrowDashed)"/>
+  <g>
+    <rect x="724" y="432" width="216" height="30" rx="15" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="832" y="447" class="edge-label" fill="#475569">经由依赖传递，写操作调接口</text>
+  </g>
+
+  <!-- 5. craftsman-app -> craftsman-infrastructure（直接依赖，实线，青绿大弧线 + 首尾水平导入段） -->
+  <path d="M 960 371 L 972 371 C 1086 371, 1086 697, 1002 697 L 984 697" fill="none" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arrowTeal)"/>
+  <g>
+    <rect x="1084" y="502" width="214" height="64" rx="12" fill="#ecfdf5" stroke="#5eead4" stroke-width="1.3"/>
+    <text x="1191" y="523" class="edge-label" fill="#0f766e" font-size="13.2">直接依赖（CQRS 读直通）</text>
+    <text x="1191" y="546" class="edge-sub" fill="#115e59">
+      <tspan class="font-mono" font-size="11.4" font-weight="600">QryExe</tspan> 直调 <tspan class="font-mono" font-size="11.4" font-weight="600">Mapper</tspan> 查库
+    </text>
+  </g>
+
+  <!-- 6. craftsman-infrastructure -> craftsman-client（直接依赖，实线，橄榄绿弧线 + 末端竖直导入段） -->
+  <path d="M 420 697 C 292 697, 238 668, 238 604 L 238 586" fill="none" stroke="#4d7c0f" stroke-width="2.4" marker-end="url(#arrowOlive)"/>
+  <g>
+    <rect x="130" y="667" width="136" height="30" rx="15" fill="#f4f9e8" stroke="#a3e635" stroke-width="1.2"/>
+    <text x="198" y="682" class="edge-label" fill="#3f6212">
+      发事件 / 转 <tspan class="code-inline" font-size="12.6" fill="#3f6212" font-weight="600">CO</tspan>
+    </text>
+  </g>
+
+  <!-- 7. craftsman-infrastructure -> craftsman-domain（直接依赖，粗琥珀橙向上箭头：依赖倒置 DIP） -->
+  <line x1="700" y1="660" x2="700" y2="609" stroke="#b45309" stroke-width="5.6" stroke-linecap="butt"/>
+  <polygon points="700,586 686,612 714,612" fill="#b45309"/>
+  <g>
+    <rect x="724" y="606" width="216" height="32" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="832" y="622" class="edge-label" fill="#b45309" font-size="13.4">
+      <tspan class="font-mono" font-size="12.7" font-weight="700">implements</tspan>（依赖倒置 DIP）
+    </text>
+  </g>
+
+  <!-- ================= 六大模块节点层 ================= -->
+
+  <!-- 节点 1：start -->
+  <g filter="url(#nodeShadow)">
+    <rect x="510" y="96" width="380" height="68" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2.2"/>
+    <text x="700" y="120" class="node-title" fill="#1e293b">start</text>
+    <text x="700" y="145" class="node-sub" fill="#334155">启动类 + 配置文件 + 打包</text>
+  </g>
+
+  <!-- 节点 2：craftsman-adapter -->
+  <g filter="url(#nodeShadow)">
+    <rect x="465" y="214" width="470" height="70" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="700" y="239" class="node-title" fill="#1d4ed8">craftsman-adapter</text>
+    <text x="700" y="264" class="node-sub" fill="#1e3a5f">HTTP / RPC / MQ / Job 入口</text>
+  </g>
+
+  <!-- 节点 3：craftsman-app -->
+  <g filter="url(#nodeShadow)">
+    <rect x="440" y="334" width="520" height="74" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2.2"/>
+    <text x="700" y="360" class="node-title" fill="#0f766e">craftsman-app</text>
+    <text x="700" y="386" class="node-sub" fill="#134e4a">
+      <tspan class="code-inline">ServiceImpl</tspan> / <tspan class="code-inline">CmdExe</tspan> / <tspan class="code-inline">QryExe</tspan> / <tspan class="code-inline">EventHandler</tspan>
+    </text>
+  </g>
+
+  <!-- 节点 4：craftsman-client（零内部模块依赖） -->
+  <g filter="url(#nodeShadow)">
+    <rect x="68" y="490" width="340" height="92" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="238" y="515" class="node-title" fill="#6d28d9" font-size="19.5">craftsman-client</text>
+    <text x="238" y="540" class="node-sub" fill="#3b0764">
+      <tspan class="code-inline">ServiceI</tspan> / <tspan class="code-inline">Cmd</tspan> / <tspan class="code-inline">Qry</tspan> / <tspan class="code-inline">CO</tspan> / <tspan class="code-inline">Event</tspan>
+    </text>
+    <rect x="174" y="553" width="128" height="22" rx="11" fill="#ede9fe" stroke="#c4b5fd" stroke-width="0.9"/>
+    <text x="238" y="564" class="badge-text" fill="#5b21b6">零内部模块依赖</text>
+  </g>
+
+  <!-- 节点 5：craftsman-domain（零内部模块依赖 · 领域核心） -->
+  <g filter="url(#domainShadow)">
+    <rect x="460" y="490" width="480" height="92" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2.6"/>
+    <text x="700" y="515" class="node-title" fill="#b45309">craftsman-domain</text>
+    <text x="700" y="540" class="node-sub" fill="#451a03">
+      <tspan class="code-inline">Entity</tspan> / <tspan class="code-inline">VO</tspan> / <tspan class="code-inline">DomainService</tspan> / <tspan class="code-inline">Gateway</tspan> 接口
+    </text>
+    <rect x="636" y="553" width="128" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.9"/>
+    <text x="700" y="564" class="badge-text" fill="#92400e">零内部模块依赖</text>
+  </g>
+
+  <!-- 节点 6：craftsman-infrastructure -->
+  <g filter="url(#nodeShadow)">
+    <rect x="420" y="660" width="560" height="74" rx="12" fill="#f4f9e8" stroke="#3f6212" stroke-width="2.2"/>
+    <text x="700" y="686" class="node-title" fill="#3f6212">craftsman-infrastructure</text>
+    <text x="700" y="712" class="node-sub" fill="#1a2e05">
+      <tspan class="code-inline">GatewayImpl</tspan> / <tspan class="code-inline">Mapper</tspan> / <tspan class="code-inline">RPC Client</tspan> / <tspan class="code-inline">DO</tspan> / <tspan class="code-inline">Convertor</tspan>
+    </text>
+  </g>
+
+  <!-- ================= 完整起点锚点层（居中于边框线，清晰标注每条依赖起点） ================= -->
+  <circle cx="700" cy="164" r="3.6" fill="#475569" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="700" cy="284" r="3.6" fill="#475569" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="440" cy="371" r="3.6" fill="#6d28d9" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="700" cy="408" r="3.6" fill="#64748b" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="960" cy="371" r="3.8" fill="#0f766e" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="420" cy="697" r="3.6" fill="#4d7c0f" stroke="#ffffff" stroke-width="1.4"/>
+
+  <!-- ================= 底部图例栏（均匀水平分布） ================= -->
+  <line x1="48" y1="762" x2="1312" y2="762" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- 图例 1：直接依赖 -->
+  <g transform="translate(56, 792)">
+    <line x1="0" y1="0" x2="38" y2="0" stroke="#475569" stroke-width="2.4" marker-end="url(#arrowSlate)"/>
+    <circle cx="0" cy="0" r="3.2" fill="#475569" stroke="#f6f8fb" stroke-width="1.2"/>
+    <text x="50" y="0" class="legend-text">
+      实线：<tspan class="font-mono" font-size="11.8" fill="#0f172a">pom.xml</tspan> 显式直接依赖
+    </text>
+  </g>
+
+  <!-- 图例 2：传递依赖 -->
+  <g transform="translate(306, 792)">
+    <line x1="0" y1="0" x2="38" y2="0" stroke="#64748b" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrowDashed)"/>
+    <circle cx="0" cy="0" r="3.2" fill="#64748b" stroke="#f6f8fb" stroke-width="1.2"/>
+    <text x="50" y="0" class="legend-text">
+      虚线：Maven 传递依赖（未在 <tspan class="font-mono" font-size="11.8" fill="#0f172a">pom.xml</tspan> 直接声明）
+    </text>
+  </g>
+
+  <!-- 图例 3：依赖倒置 DIP -->
+  <g transform="translate(686, 792)">
+    <line x1="0" y1="0" x2="29" y2="0" stroke="#b45309" stroke-width="4.4"/>
+    <polygon points="43,0 28,-7 28,7" fill="#b45309"/>
+    <text x="55" y="0" class="legend-text">
+      粗橙线：<tspan class="font-mono" font-size="11.8" font-weight="600" fill="#b45309">implements</tspan> 依赖倒置（DIP，直接依赖）
+    </text>
+  </g>
+
+  <!-- 分隔线与方向说明 -->
+  <line x1="1084" y1="782" x2="1084" y2="802" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="1304" y="792" class="legend-text" fill="#64748b" text-anchor="end">
+    箭头方向：<tspan class="font-mono" font-size="12" font-weight="600" fill="#475569">A → B</tspan> 表示 A 依赖 B
+  </text>
+</svg>
+
+</body>
+</html>
