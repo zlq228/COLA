@@ -6,8 +6,10 @@ import com.alibaba.cola.dto.Response;
 import com.alibaba.craftsman.api.MetricsServiceI;
 import com.alibaba.craftsman.command.*;
 import com.alibaba.craftsman.command.query.ATAMetricQryExe;
+import com.alibaba.craftsman.command.query.OpenSourceMetricQryExe;
 import com.alibaba.craftsman.dto.*;
 import com.alibaba.craftsman.dto.clientobject.ATAMetricCO;
+import com.alibaba.craftsman.dto.clientobject.OpenSourceMetricCO;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -40,6 +42,10 @@ public class MetricsServiceImpl implements MetricsServiceI{
     private MetricDeleteCmdExe metricDeleteCmdExe;
     @Resource
     private ATAMetricQryExe ataMetricQryExe;
+    @Resource
+    private OpenSourceMetricAddCmdExe openSourceMetricAddCmdExe;
+    @Resource
+    private OpenSourceMetricQryExe openSourceMetricQryExe;
 
 
     @Override
@@ -85,5 +91,15 @@ public class MetricsServiceImpl implements MetricsServiceI{
     @Override
     public MultiResponse<ATAMetricCO> listATAMetrics(ATAMetricQry ataMetricQry) {
         return ataMetricQryExe.execute(ataMetricQry);
+    }
+
+    @Override
+    public Response addOpenSourceMetric(OpenSourceMetricAddCmd cmd) {
+        return openSourceMetricAddCmdExe.execute(cmd);
+    }
+
+    @Override
+    public MultiResponse<OpenSourceMetricCO> listOpenSourceMetrics(OpenSourceMetricQry openSourceMetricQry) {
+        return openSourceMetricQryExe.execute(openSourceMetricQry);
     }
 }

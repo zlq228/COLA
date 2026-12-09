@@ -18,6 +18,7 @@ public enum SubMetricType {
     Sharing(MainMetricType.TECH_INFLUENCE, "Sharing", "技术分享"),
     Patent(MainMetricType.TECH_INFLUENCE, "Patent", "专利"),
     Paper(MainMetricType.TECH_INFLUENCE, "Paper", "论文"),
+    OpenSource(MainMetricType.TECH_INFLUENCE, "OpenSource", "开源项目贡献"),
 
     CodeReview(MainMetricType.TECH_CONTRIBUTION, "CodeReview", "Code Review"),
     Refactoring(MainMetricType.TECH_CONTRIBUTION, "Refactoring", "重构"),
