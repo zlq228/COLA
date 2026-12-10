@@ -1,8 +1,11 @@
 package com.alibaba.craftsman.command;
 
 import com.alibaba.cola.dto.Response;
+import com.alibaba.craftsman.domain.domainservice.MetricDeleteService;
 import com.alibaba.craftsman.domain.gateway.MetricGateway;
 import com.alibaba.craftsman.dto.MetricDeleteCmd;
+import com.alibaba.craftsman.validator.MetricDeleteContext;
+import com.alibaba.craftsman.validator.MetricDeleteValidator;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -18,11 +21,20 @@ public class MetricDeleteCmdExe{
 
     @Resource
     private MetricGateway metricGateway;
+    @Resource
+    private MetricDeleteValidator metricDeleteValidator;
+//    @Resource
+//    private MetricDeleteService metricDeleteService;
+
+    private final MetricDeleteService metricDeleteService = new MetricDeleteService();
 
     public Response execute(MetricDeleteCmd cmd) {
-
-        metricGateway.delete(cmd.getMetricId(), cmd.getOperater());
+        MetricDeleteContext metricDeleteContext = metricDeleteValidator.checkValidMetricDeleteCmd(cmd);
+        metricDeleteService.isOperatorLegal(metricDeleteContext.getMetricRecord(), metricDeleteContext.getOperator(), metricDeleteContext.getMetricOwner());
+        metricGateway.delete(metricDeleteContext.getMetricRecord().getId(), metricDeleteContext.getOperator().getUserId());
 
         return Response.buildSuccess();
     }
+
+
 }

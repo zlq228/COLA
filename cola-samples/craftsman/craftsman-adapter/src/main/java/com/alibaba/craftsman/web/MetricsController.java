@@ -3,10 +3,7 @@ package com.alibaba.craftsman.web;
 import com.alibaba.cola.dto.MultiResponse;
 import com.alibaba.cola.dto.Response;
 import com.alibaba.craftsman.api.MetricsServiceI;
-import com.alibaba.craftsman.dto.ATAMetricAddCmd;
-import com.alibaba.craftsman.dto.ATAMetricQry;
-import com.alibaba.craftsman.dto.OpenSourceMetricAddCmd;
-import com.alibaba.craftsman.dto.OpenSourceMetricQry;
+import com.alibaba.craftsman.dto.*;
 import com.alibaba.craftsman.dto.clientobject.ATAMetricCO;
 import com.alibaba.craftsman.dto.clientobject.OpenSourceMetricCO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,4 +40,15 @@ public class MetricsController {
         openSourceMetricQry.setOwnerId(ownerId);
         return metricsService.listOpenSourceMetrics(openSourceMetricQry);
     }
-}
+
+    @DeleteMapping(value = "/metrics/{metricId}")
+    public Response deleteMetric(
+            @PathVariable("metricId") String metricId,
+            @RequestHeader(value = "X-Operator-Id", required = false) String operatorId) {
+        MetricDeleteCmd metricDeleteCmd = new MetricDeleteCmd();
+        metricDeleteCmd.setMetricId(metricId);
+        metricDeleteCmd.setOperater(operatorId);
+        return metricsService.deleteMetric(metricDeleteCmd);
+    }
+
+    }
