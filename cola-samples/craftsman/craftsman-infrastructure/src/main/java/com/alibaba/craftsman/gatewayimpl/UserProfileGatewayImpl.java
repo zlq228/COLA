@@ -6,6 +6,7 @@ import com.alibaba.craftsman.domain.gateway.UserProfileGateway;
 import com.alibaba.craftsman.domain.metrics.weight.WeightFactory;
 import com.alibaba.craftsman.domain.user.Role;
 import com.alibaba.craftsman.domain.user.UserProfile;
+import com.alibaba.craftsman.domain.valueobject.UserIdCursor;
 import com.alibaba.craftsman.gatewayimpl.database.UserProfileMapper;
 import com.alibaba.craftsman.gatewayimpl.database.dataobject.UserProfileDO;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,10 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * UserProfileGatewayImpl
@@ -51,6 +56,20 @@ public class UserProfileGatewayImpl implements UserProfileGateway {
         userProfile.setRole(role);
         userProfile.setWeight(WeightFactory.get(role));
         return userProfile;
+    }
+
+    @Override
+    public List<UserIdCursor> listUserIdsAfterId(long lastId, int batchSize) {
+        List<UserProfileDO> userProfileDOList = userProfileMapper.listUserIdsAfterId(lastId, batchSize);
+        if (userProfileDOList == null || userProfileDOList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return userProfileDOList.stream().map(
+                userProfileDO -> {
+                    UserIdCursor userIdCursor = new UserIdCursor(userProfileDO.getId(), userProfileDO.getUserId());
+                    return userIdCursor;
+                }
+        ).collect(Collectors.toList());
     }
 
 }

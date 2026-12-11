@@ -4,9 +4,9 @@
 - **协作方式**：你带着思考来捋链路、提方案、做拍板；AI 负责核验真实源码、纠偏排雷，并由 AI 代笔把定稿沉淀进本文档
 - **方案状态**：
   - ✅ **第 1 块（指标安全删除链路）**：已完成（CR 通过，跨 4 层 20 个新单测 + C1 17 个回归单测 37/37 全绿）
-  - ✅ **第 2 块（删除领域事件联动刷总分）**：已定稿，可按“先内后外”顺序动手编码
-  - ⬜ **第 3 块（`adapter/job` 定时全员刷分与单人失败隔离）**：待第 2 块完成后对齐
-  - ⬜ **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：待对齐
+  - ✅ **第 2 块（删除领域事件联动刷总分）**：已完成（CR 通过，全量 39/39 单测绿灯，已独立提交推送）
+  - ✅ **第 3 块（`adapter/job` 定时全员刷分 + 游标分批 + 有界线程池）**：已定稿，按 4 个小阶段“先内后外”逐步编码
+  - ⬜ **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：待第 3 块完成后对齐
 
 ---
 
@@ -180,7 +180,78 @@ MetricDeleteCmdExe (@Transactional)
 
 ---
 
-## 四、第 3 ~ 4 块待讨论决策（暂缓，第 2 块完成后逐块对齐）
+## 四、第 3 块定稿：`adapter/job` 定时全员刷分 + 游标分批 + 有界线程池（已拍板）
 
-- **第 3 块（`adapter/job` 定时全员刷分与单人失败隔离）**：`DailyScoreRefreshJobHandler` 薄入口、`UserProfileMapper` 全员查询、`RefreshAllScoreCmdExe` 单人异常隔离（避开 `@CatchAndLog` 吞异常坑）与统计返回、`UserProfileMapper.xml` 0 分更新老坑修复。
+### 4.1 整条高并发批处理架构图
+```text
+Spring @Scheduled 定时闹钟（每日凌晨 2:00，start/Application 开启 @EnableScheduling）
+      │
+      ▼
+adapter/job/DailyScoreRefreshJobHandler（极薄入口：不碰 Mapper、不写循环）
+      │ 组装 new RefreshAllScoreCmd() 并转发
+      ▼
+client/api/UserProfileServiceI.refreshAllScore(cmd)
+      │
+      ▼
+app/service/UserProfileServiceImpl  →  app/command/RefreshAllScoreCmdExe（不加 @Transactional！）
+                                              ├─ while (true) 主键游标分批（WHERE id > lastId LIMIT batchSize）
+                                              ├─ 批内通过 infrastructure/config/scoreRefreshExecutor 并发刷分
+                                              │    └─ CompletableFuture.supplyAsync: 单人 try-catch 隔离，返回 true/false
+                                              ├─ CompletableFuture.allOf(...).join() 批末等待（防 OOM + 天然背压）
+                                              ├─ 主线程无锁汇总 totalCount / successCount / failCount / failedUserIds
+                                              └─ 返回 SingleResponse<RefreshAllScoreCO>（Job 侧发现 failCount > 0 打告警日志）
+```
+
+### 4.2 已拍板的 5 个核心技术决策
+1. **主键游标分批防 OOM & 防深分页**：
+   - 在 `UserProfileDO` 补充表已有主键 `private Long id;`；
+   - 在 `craftsman-domain/.../valueobject/` 新增不可变轻量值对象 `UserIdCursor`（仅含 `Long id`、`String userId`）；
+   - `UserProfileGateway` 新增 `List<UserIdCursor> listUserIdsAfterId(Long lastId, int batchSize)`，底层 SQL：
+     `SELECT id, user_id FROM user_profile WHERE id > #{lastId} AND is_deleted = 'n' ORDER BY id ASC LIMIT #{batchSize}`；
+   - 默认每批 `batchSize = 200`（`RefreshAllScoreCmd` 支持可选自定义，单测可传 `2` 验证多批翻页）。
+2. **有界线程池技术基建（`craftsman-infrastructure/config/`）**：
+   - 新建独立配置类 `ScoreRefreshThreadPoolConfig`（`@Configuration`，不污染空壳 `CraftsmanConfig`），注册 `@Bean("scoreRefreshExecutor")` 返回 `Executor`（底层 `ThreadPoolTaskExecutor`）：
+     - `corePoolSize = 4`、`maxPoolSize = 8`、`queueCapacity = 200`（有界队列，严禁 `Executors.newFixedThreadPool`）；
+     - `threadNamePrefix = "score-refresh-"`；
+     - `rejectedExecutionHandler = new ThreadPoolExecutor.CallerRunsPolicy()`（队列满时由调用线程执行，天然背压不丢任务）；
+     - 优雅停机：`waitForTasksToCompleteOnShutdown = true`、`awaitTerminationSeconds = 30`。
+3. **批内并发 + 批末汇聚 + 单人失败隔离（不加外层 `@Transactional`）**：
+   - `RefreshAllScoreCmdExe` 严禁加 `@Transactional`（避免全员大事务互相连累回滚与锁连接池）；
+   - 每批拉取后，为批内每个 `userId` 提交一个 `CompletableFuture<Boolean>`：
+     - 任务内部用 `try-catch(Exception e)` 包裹调用同层的 `refreshScoreCmdExe.execute(new RefreshScoreCmd(userId))`（避开 `UserProfileServiceImpl` 上 `@CatchAndLog` 吞异常）；
+     - 若返回 `resp != null && resp.isSuccess()` 返回 `true`；否则或抛异常时打 `ERROR` 日志并返回 `false`（绝不向 `CompletableFuture` 抛未捕获异常导致整批中断）；
+   - 调用 `CompletableFuture.allOf(...).join()` 等待本批全部完成，再由主线程单线程遍历结果累加统计与收集 `failedUserIds`（零线程安全问题），随后更新 `lastId` 拉下一批。
+4. **失败不盲目重试 + 可观测返回体（`SingleResponse<RefreshAllScoreCO>`）**：
+   - 每日刷分属于幂等离线全量汇总任务，不在批处理循环内无脑重试（避免 `BizException` 空转与下游故障雪崩）；
+   - 通过 `RefreshAllScoreCO` 返回 `totalCount / successCount / failCount / failedUserIds`，Job 入口根据 `failCount > 0` 输出带失败名单的告警日志，供运维/开发排查后调用单人 `refreshScore` 补刷。
+5. **顺手修复 `UserProfileMapper.xml` 0 分老 Bug**：
+   - 去掉 [UserProfileMapper.xml](../../../craftsman-infrastructure/src/main/resources/mybatis/UserProfileMapper.xml#L84-L101) 中 `totalScore / appQualityScore / techInfluenceScore / techContributionScore / devQualityScore / checkinCodeQuantity` 的 `and xxx != 0` 条件，确保员工删光指标分数归 `0` 时能够正常落库更新。
+
+### 4.3 第 3 块五层文件改动清单（分 4 小阶段手把手实现）
+
+| 阶段 | 模块层级 | 新增 / 修改文件（相对路径） | 核心职责 |
+| :--- | :--- | :--- | :--- |
+| 阶段 1（契约与游标数据层） | `craftsman-client` | 新增：`dto/RefreshAllScoreCmd.java`、`dto/clientobject/RefreshAllScoreCO.java`；修改：`api/UserProfileServiceI.java` | 定义批量刷分命令、统计响应体与接口 |
+| 阶段 1（契约与游标数据层） | `craftsman-domain` | 新增：`domain/valueobject/UserIdCursor.java`；修改：`domain/gateway/UserProfileGateway.java` | 定义游标快照值对象与游标查询网关接口 |
+| 阶段 1（契约与游标数据层） | `craftsman-infrastructure` | 修改：`UserProfileDO.java`、`UserProfileMapper.java`、`UserProfileMapper.xml`、`UserProfileGatewayImpl.java` | 补 `id` 字段、实现主键游标分批 SQL、顺手修 0 分更新老坑 |
+| 阶段 2（有界线程池配置） | `craftsman-infrastructure` | 新增：`config/ScoreRefreshThreadPoolConfig.java` | 注册有界线程池 Bean `scoreRefreshExecutor` |
+| 阶段 3（并发批处理编排） | `craftsman-app` | 新增：`command/RefreshAllScoreCmdExe.java`；修改：`service/UserProfileServiceImpl.java` | 游标分批 + `CompletableFuture` 并发 + 单人异常隔离 + 主线程无锁汇总 |
+| 阶段 4（定时调度薄入口） | `craftsman-adapter` & `start` | 新增：`job/DailyScoreRefreshJobHandler.java`；修改：`start/.../Application.java` | 定时任务薄入口 `@Scheduled` + 启动类 `@EnableScheduling` |
+
+### 4.4 第 3 块单测验收要点
+- **批量并发与游标翻页单测（`RefreshAllScoreCmdExeTest`）**：
+  - 构造 5 个员工、`batchSize = 2`（验证精确分 3 批：2 + 2 + 1 翻页且无死循环）；
+  - 模拟第 2 批中某员工抛 `SysException`（RPC 超时）、另一员工抛 `BizException`（档案异常），验证剩余员工全部刷分成功、批次不中断；
+  - 断言 `totalCount = 5`、`successCount = 3`、`failCount = 2`、`failedUserIds` 精确命中失败的 2 个用户；
+  - 验证使用真实多线程 `ThreadPoolTaskExecutor` 并发执行后统计数据准确无并发丢数；
+  - 空库（0 个员工）安全返回全 0 统计且不报错。
+- **线程池配置单测（`ScoreRefreshThreadPoolConfigTest`）**：
+  - 验证 `scoreRefreshExecutor` 核心线程数、最大线程数、有界队列容量、线程名前缀及 `CallerRunsPolicy` 拒绝策略生效。
+- **定时任务薄入口单测（`DailyScoreRefreshJobHandlerTest`）**：
+  - 验证 `DailyScoreRefreshJobHandler.execute()` 正确转发调用 `UserProfileServiceI.refreshAllScore(...)` 且不直接碰数据库。
+
+---
+
+## 五、第 4 块待讨论决策（暂缓，第 3 块完成后对齐）
+
 - **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：`BugMetricMapper` / `AppMetricMapper` 调用异常统一包装 `SysException` 与 `null` 返回值兜底策略。

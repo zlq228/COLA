@@ -5,11 +5,8 @@ import com.alibaba.cola.dto.Response;
 import com.alibaba.cola.dto.SingleResponse;
 import com.alibaba.craftsman.api.UserProfileServiceI;
 import com.alibaba.craftsman.common.event.DomainEventPublisher;
-import com.alibaba.craftsman.dto.RefreshScoreCmd;
-import com.alibaba.craftsman.dto.UserProfileAddCmd;
-import com.alibaba.craftsman.dto.UserProfileGetQry;
-import com.alibaba.craftsman.dto.UserProfileListQry;
-import com.alibaba.craftsman.dto.UserProfileUpdateCmd;
+import com.alibaba.craftsman.dto.*;
+import com.alibaba.craftsman.dto.clientobject.RefreshAllScoreCO;
 import com.alibaba.craftsman.dto.clientobject.UserProfileCO;
 import com.alibaba.craftsman.dto.domainevent.MetricItemCreatedEvent;
 import com.alibaba.craftsman.dto.domainevent.MetricItemDeletedEvent;
@@ -46,6 +43,11 @@ public class MetricDomainEventFlowTest {
                 @Override public Response updateUserProfile(UserProfileUpdateCmd cmd) { return Response.buildSuccess(); }
                 @Override public SingleResponse<UserProfileCO> getUserProfileBy(UserProfileGetQry qry) { return SingleResponse.buildSuccess(); }
                 @Override public MultiResponse<UserProfileCO> listUserProfileBy(UserProfileListQry qry) { return MultiResponse.buildSuccess(); }
+
+                @Override
+                public SingleResponse<RefreshAllScoreCO> refreshAllScore(RefreshAllScoreCmd cmd) {
+                    return null;
+                }
 
                 @Override
                 public Response refreshScore(RefreshScoreCmd cmd) {

@@ -67,6 +67,12 @@
         WHERE dep like '${dep}%' and IS_DELETED = 'n'
     </select>
 
+    <select id="listUserIdsAfterId"
+            resultType="com.alibaba.craftsman.gatewayimpl.database.dataobject.UserProfileDO">
+        SELECT id, user_id FROM user_profile
+        WHERE id &gt; #{lastId} and IS_DELETED = 'n' ORDER BY id ASC LIMIT #{batchSize}
+    </select>
+
     <update id="update" parameterType="UserProfileDO">
         UPDATE user_profile SET GMT_MODIFIED = now()
         <if test="userName != null">
@@ -81,22 +87,22 @@
         <if test="isManager != null">
             ,is_manager = #{isManager}
         </if>
-        <if test="totalScore != null and totalScore != 0">
+        <if test="totalScore != null">
             ,total_score = #{totalScore}
         </if>
-        <if test="appQualityScore != null and appQualityScore != 0">
+        <if test="appQualityScore != null">
             ,app_quality_score = #{appQualityScore}
         </if>
-        <if test="techInfluenceScore != null and techInfluenceScore != 0">
+        <if test="techInfluenceScore != null">
             ,tech_influence_score = #{techInfluenceScore}
         </if>
-        <if test="techContributionScore != null and techContributionScore != 0">
+        <if test="techContributionScore != null">
             ,tech_contribution_score = #{techContributionScore}
         </if>
-        <if test="devQualityScore != null and devQualityScore != 0">
+        <if test="devQualityScore != null">
             ,dev_quality_score = #{devQualityScore}
         </if>
-        <if test="checkinCodeQuantity != null and checkinCodeQuantity != 0">
+        <if test="checkinCodeQuantity != null">
             ,checkin_code_quantity = #{checkinCodeQuantity}
         </if>
         <if test="modifier != null">

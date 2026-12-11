@@ -4,6 +4,7 @@ import com.alibaba.cola.dto.MultiResponse;
 import com.alibaba.cola.dto.Response;
 import com.alibaba.cola.dto.SingleResponse;
 import com.alibaba.craftsman.dto.*;
+import com.alibaba.craftsman.dto.clientobject.RefreshAllScoreCO;
 import com.alibaba.craftsman.dto.clientobject.UserProfileCO;
 
 
@@ -19,4 +20,5 @@ public interface UserProfileServiceI {
     Response refreshScore(RefreshScoreCmd cmd);
     SingleResponse<UserProfileCO> getUserProfileBy(UserProfileGetQry qry);
     MultiResponse<UserProfileCO>  listUserProfileBy(UserProfileListQry qry);
+    SingleResponse<RefreshAllScoreCO> refreshAllScore(RefreshAllScoreCmd cmd);
 }

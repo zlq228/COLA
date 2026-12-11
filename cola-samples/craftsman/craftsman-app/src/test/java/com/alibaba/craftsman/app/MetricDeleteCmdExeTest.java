@@ -12,6 +12,7 @@ import com.alibaba.craftsman.domain.metrics.appquality.AppMetric;
 import com.alibaba.craftsman.domain.metrics.devquality.BugMetric;
 import com.alibaba.craftsman.domain.user.UserProfile;
 import com.alibaba.craftsman.domain.valueobject.MetricRecord;
+import com.alibaba.craftsman.domain.valueobject.UserIdCursor;
 import com.alibaba.craftsman.dto.MetricDeleteCmd;
 import com.alibaba.craftsman.dto.domainevent.MetricItemDeletedEvent;
 import com.alibaba.craftsman.validator.MetricDeleteValidator;
@@ -90,6 +91,11 @@ public class MetricDeleteCmdExeTest {
             @Override public void create(UserProfile userProfile) { }
             @Override public void update(UserProfile userProfile) { }
             @Override public UserProfile getByUserId(String userId) { return userStore.get(userId); }
+
+            @Override
+            public List<UserIdCursor> listUserIdsAfterId(long lastId, int batchSize) {
+                return null;
+            }
         };
 
         MetricDeleteValidator validator = new MetricDeleteValidator();

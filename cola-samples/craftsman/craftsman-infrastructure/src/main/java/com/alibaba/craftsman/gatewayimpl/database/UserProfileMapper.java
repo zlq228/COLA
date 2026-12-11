@@ -23,4 +23,6 @@ public interface UserProfileMapper {
     UserProfileDO getByUserId(@Param("userId") String userId);
 
     List<UserProfileDO> listByDep(@Param("dep") String dep);
+
+    List<UserProfileDO> listUserIdsAfterId(@Param("lastId") long lastId, @Param("batchSize") int batchSize);
 }
