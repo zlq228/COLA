@@ -3,9 +3,9 @@
 - **关联 PRD**：[01-PRD需求说明书.md](./01-PRD需求说明书.md)
 - **协作方式**：你带着思考来捋链路、提方案、做拍板；AI 负责核验真实源码、纠偏排雷，并由 AI 代笔把定稿沉淀进本文档
 - **方案状态**：
-  - ✅ **第 1 块（指标安全删除链路）**：已定稿，可按“先内后外”顺序动手编码
-  - ⬜ **第 2 块（删除领域事件联动刷总分）**：待第 1 块完成后对齐
-  - ⬜ **第 3 块（`adapter/job` 定时全员刷分与单人失败隔离）**：待对齐
+  - ✅ **第 1 块（指标安全删除链路）**：已完成（CR 通过，跨 4 层 20 个新单测 + C1 17 个回归单测 37/37 全绿）
+  - ✅ **第 2 块（删除领域事件联动刷总分）**：已定稿，可按“先内后外”顺序动手编码
+  - ⬜ **第 3 块（`adapter/job` 定时全员刷分与单人失败隔离）**：待第 2 块完成后对齐
   - ⬜ **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：待对齐
 
 ---
@@ -119,8 +119,68 @@ metricGateway.delete(ctx.getMetricRecord().getId(), ctx.getOperatorId());
 
 ---
 
-## 三、第 2 ~ 4 块待讨论决策（暂缓，第 1 块完成后逐块对齐）
+## 三、第 2 块定稿：删除领域事件联动刷总分（已拍板）
 
-- **第 2 块（删除领域事件联动刷总分）**：`MetricItemDeletedEvent` 定义、发布位置（`MetricDeleteCmdExe` vs `MetricGatewayImpl`）、接活 `DomainEventPublisher`（Spring `ApplicationEventPublisher`）、`MetricItemDeletedHandler`（`@EventListener` vs `@TransactionalEventListener`）及是否顺手接活 `MetricItemCreatedHandler`。
+### 3.1 整条事件闭环架构图
+```text
+MetricDeleteCmdExe (@Transactional)
+   ├─ 1. validator 查库校验
+   ├─ 2. domainService 校验删除权限
+   ├─ 3. metricGateway.delete(...) 逻辑删除
+   └─ 4. domainEventPublisher.publish(MetricItemDeletedEvent)
+                 │
+                 ▼ (Spring ApplicationEventPublisher)
+      [主事务提交 AFTER_COMMIT 后触发；无事务时 fallbackExecution = true 兜底]
+                 │
+                 ▼ (按 Event Class 类型自动路由，绝不串台)
+      MetricItemDeletedHandler (@Component + @TransactionalEventListener)
+                 │
+                 ▼ 组装 RefreshScoreCmd(event.getUserId())
+      UserProfileServiceI.refreshScore(cmd)  ← 复用现成接口，零修改
+```
+
+### 3.2 已拍板的 4 个关键技术决策
+1. **事件对象归层与字段（`craftsman-client`）**：
+   - 在 `craftsman-client/.../dto/domainevent/` 下新建独立过去式事件类 `MetricItemDeletedEvent`（与 `MetricItemCreatedEvent` 严格分属不同 Class，天然防串台）；
+   - 包含核心事实字段：`metricId`（被删除指标 ID）、`userId`（被删指标归属人 ID，用于重算谁的总分）、`mainMetricType`（主指标类型，与 `MetricItemCreatedEvent` 风格对齐）、`operator`（执行删除的操作人 ID）。
+2. **接活事件广播站（`craftsman-infrastructure`）**：
+   - 在 [DomainEventPublisher.java](../../../craftsman-infrastructure/src/main/java/com/alibaba/craftsman/common/event/DomainEventPublisher.java) 注入 Spring 的 `ApplicationEventPublisher`；
+   - 在 `publish(Object domainEvent)` 中调用 `applicationEventPublisher.publishEvent(domainEvent)`（保留 `DomainEventPublisher` 这层门面抽象，未来切 RocketMQ/Kafka 时 `app` 层零改动）。
+3. **事件发布位置与事务边界（`craftsman-app`）**：
+   - 在 [MetricDeleteCmdExe.java](../../../craftsman-app/src/main/java/com/alibaba/craftsman/command/MetricDeleteCmdExe.java) 的 `execute(MetricDeleteCmd cmd)` 上加 `@Transactional(rollbackFor = Exception.class)`；
+   - 在 `metricGateway.delete(...)` 成功执行后的下一行，组装 `MetricItemDeletedEvent` 并调用 `domainEventPublisher.publish(event)`（此时手里已有 `metricRecord` 和 `operator`，无需改动 `MetricGateway.delete` 签名）。
+4. **事件监听处理器与顺手接活存量处理器（`craftsman-app`）**：
+   - 新建 `craftsman-app/.../event/handler/MetricItemDeletedHandler.java`：
+     - 类上贴 `@Component` + `@CatchAndLog`；
+     - 方法 `execute(MetricItemDeletedEvent event)` 上贴 `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)`；
+     - 逻辑：取出 `event.getUserId()` 组装 `RefreshScoreCmd`，调用 `userProfileService.refreshScore(cmd)`，返回 `Response.buildSuccess()`。
+   - 顺手接活存量 [MetricItemCreatedHandler.java](../../../craftsman-app/src/main/java/com/alibaba/craftsman/event/handler/MetricItemCreatedHandler.java)：补上类注解 `@Component` 与方法注解 `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)`，让新增指标的事件联动也真正运转起来。
+
+> **依赖核验备注**：已实测 Maven 依赖树，`craftsman-app` 通过 `craftsman-infrastructure` 传递引入了 `org.springframework:spring-tx:5.3.23`，可直接使用 `@Transactional` 与 `@TransactionalEventListener`；`craftsman-domain` 依然保持零 Spring 依赖、本块零改动。
+
+### 3.3 第 2 块文件改动清单（建议“先内后外”编码顺序）
+
+| 编码顺序 | 模块层级 | 新增 / 修改文件（相对路径） | 核心职责 |
+| :--- | :--- | :--- | :--- |
+| 1 | `craftsman-client` | 新增：`dto/domainevent/MetricItemDeletedEvent.java` | 定义删除指标领域事件（`metricId / userId / mainMetricType / operator`） |
+| 2 | `craftsman-infrastructure` | 修改：`common/event/DomainEventPublisher.java` | 注入 `ApplicationEventPublisher` 实现真正的事件发布 |
+| 3 | `craftsman-app` | 修改：`command/MetricDeleteCmdExe.java` | 加 `@Transactional`，删库成功后发布 `MetricItemDeletedEvent` |
+| 4 | `craftsman-app` | 新增：`event/handler/MetricItemDeletedHandler.java` | 监听 `MetricItemDeletedEvent`，组装 `RefreshScoreCmd` 调 `userProfileService.refreshScore` |
+| 5 | `craftsman-app` | 修改：`event/handler/MetricItemCreatedHandler.java` | 顺手补上 `@Component` 与 `@TransactionalEventListener(phase = AFTER_COMMIT, fallbackExecution = true)` |
+
+### 3.4 第 2 块单测验收要点
+- **发布端验证（`MetricDeleteCmdExeTest` 扩展）**：
+  - 校验失败或越权删除抛 `BizException` 时：**既不调用 `metricGateway.delete`，也不发布 `MetricItemDeletedEvent`**；
+  - 合法删除（本人或同部门主管）成功后：发布 `MetricItemDeletedEvent`，且事件中的 `metricId`、`userId`（归属人，注意主管删下属时必须刷**下属**的分而不是主管的分！）、`operator`（操作人）全部准确无误。
+- **消费端与 Spring 路由验证（`MetricItemDeletedHandlerTest`）**：
+  - 单独调用 `MetricItemDeletedHandler.execute(event)` → 正确组装 `RefreshScoreCmd(event.getUserId())` 并调用 `userProfileService.refreshScore(cmd)`；
+  - Spring 上下文事件路由验证（使用轻量 `AnnotationConfigApplicationContext` 注册 `DomainEventPublisher` + `MetricItemDeletedHandler` + `MetricItemCreatedHandler`）：
+    - 发布 `MetricItemDeletedEvent` → 仅触发 `MetricItemDeletedHandler`，**绝不串台触发 `MetricItemCreatedHandler`**；
+    - 发布 `MetricItemCreatedEvent` → 仅触发 `MetricItemCreatedHandler`，**绝不串台触发 `MetricItemDeletedHandler`**。
+
+---
+
+## 四、第 3 ~ 4 块待讨论决策（暂缓，第 2 块完成后逐块对齐）
+
 - **第 3 块（`adapter/job` 定时全员刷分与单人失败隔离）**：`DailyScoreRefreshJobHandler` 薄入口、`UserProfileMapper` 全员查询、`RefreshAllScoreCmdExe` 单人异常隔离（避开 `@CatchAndLog` 吞异常坑）与统计返回、`UserProfileMapper.xml` 0 分更新老坑修复。
 - **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：`BugMetricMapper` / `AppMetricMapper` 调用异常统一包装 `SysException` 与 `null` 返回值兜底策略。
