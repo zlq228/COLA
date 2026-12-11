@@ -1,7 +1,7 @@
 package com.alibaba.craftsman.command;
 
 import com.alibaba.cola.dto.Response;
-import com.alibaba.craftsman.domain.domainservice.MetricDeleteService;
+import com.alibaba.craftsman.domain.domainservice.MetricPermissionDomainService;
 import com.alibaba.craftsman.domain.gateway.MetricGateway;
 import com.alibaba.craftsman.dto.MetricDeleteCmd;
 import com.alibaba.craftsman.validator.MetricDeleteContext;
@@ -26,11 +26,11 @@ public class MetricDeleteCmdExe{
 //    @Resource
 //    private MetricDeleteService metricDeleteService;
 
-    private final MetricDeleteService metricDeleteService = new MetricDeleteService();
+    private final MetricPermissionDomainService metricPermissionDomainService = new MetricPermissionDomainService();
 
     public Response execute(MetricDeleteCmd cmd) {
-        MetricDeleteContext metricDeleteContext = metricDeleteValidator.checkValidMetricDeleteCmd(cmd);
-        metricDeleteService.isOperatorLegal(metricDeleteContext.getMetricRecord(), metricDeleteContext.getOperator(), metricDeleteContext.getMetricOwner());
+        MetricDeleteContext metricDeleteContext = metricDeleteValidator.validateAndLoad(cmd);
+        metricPermissionDomainService.checkDeletePermission(metricDeleteContext.getOperator(), metricDeleteContext.getMetricOwner());
         metricGateway.delete(metricDeleteContext.getMetricRecord().getId(), metricDeleteContext.getOperator().getUserId());
 
         return Response.buildSuccess();

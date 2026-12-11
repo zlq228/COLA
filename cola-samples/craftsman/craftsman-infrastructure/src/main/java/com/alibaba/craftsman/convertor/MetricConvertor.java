@@ -4,7 +4,6 @@ package com.alibaba.craftsman.convertor;
 import com.alibaba.craftsman.domain.metrics.MetricItem;
 import com.alibaba.craftsman.domain.valueobject.MetricRecord;
 import com.alibaba.craftsman.gatewayimpl.database.dataobject.MetricDO;
-import org.springframework.beans.BeanUtils;
 
 /**
  * @author frankzhang
@@ -27,7 +26,6 @@ public class MetricConvertor{
             return null;
         }
         MetricRecord metricRecord = new MetricRecord();
-//        BeanUtils.copyProperties(metricDO, metricRecord);
         metricRecord.setId(metricDO.getId());
         metricRecord.setUserId(metricDO.getUserId());
         metricRecord.setMainMetric(metricDO.getMainMetric());

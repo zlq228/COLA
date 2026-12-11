@@ -1,11 +1,9 @@
 package com.alibaba.craftsman.domain.gateway;
 
-import com.alibaba.craftsman.domain.metrics.Metric;
 import com.alibaba.craftsman.domain.metrics.MetricItem;
 import com.alibaba.craftsman.domain.metrics.SubMetric;
 import com.alibaba.craftsman.domain.metrics.appquality.AppMetric;
 import com.alibaba.craftsman.domain.metrics.devquality.BugMetric;
-import com.alibaba.craftsman.domain.user.UserProfile;
 import com.alibaba.craftsman.domain.valueobject.MetricRecord;
 
 import java.util.List;

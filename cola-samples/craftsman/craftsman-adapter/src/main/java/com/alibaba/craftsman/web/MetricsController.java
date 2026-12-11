@@ -51,4 +51,4 @@ public class MetricsController {
         return metricsService.deleteMetric(metricDeleteCmd);
     }
 
-    }
+}
