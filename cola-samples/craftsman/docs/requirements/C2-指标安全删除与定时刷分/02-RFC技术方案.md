@@ -6,7 +6,7 @@
   - ✅ **第 1 块（指标安全删除链路）**：已完成（CR 通过，跨 4 层 20 个新单测 + C1 17 个回归单测 37/37 全绿）
   - ✅ **第 2 块（删除领域事件联动刷总分）**：已完成（CR 通过，全量 39/39 单测绿灯，已独立提交推送）
   - ✅ **第 3 块（`adapter/job` 定时全员刷分 + 游标分批 + 有界线程池）**：已完成（CR 通过，新增 3 个跨层测试类 11 个用例，全量 50/50 单测绿灯，6 模块编译通过）
-  - 🔄 **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：共建中（待对齐异常处理与空值兜底策略）
+  - ✅ **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：已完成（三段式 ACL CR 通过，新增 `MetricRpcAntiCorruptionTest` 7/7，全量 12 个测试类 57/57 绿灯，6 模块全编过）
 
 ---
 
@@ -252,6 +252,44 @@ app/service/UserProfileServiceImpl  →  app/command/RefreshAllScoreCmdExe（不
 
 ---
 
-## 五、第 4 块待讨论决策（暂缓，第 3 块完成后对齐）
+## 五、第 4 块定稿：`infra/rpc` 外部 RPC 异常防腐（大厂三段式 ACL 权威方案）
 
-- **第 4 块（`infra/rpc` 外部 RPC 异常防腐）**：`BugMetricMapper` / `AppMetricMapper` 调用异常统一包装 `SysException` 与 `null` 返回值兜底策略。
+### 5.1 三段式防腐层架构图（全部位于 `craftsman-infrastructure`）
+```text
+MetricGatewayImpl（领域网关：专注组装领域模型 BugMetric / AppMetric）
+        │
+        ▼
+BugMetricRpcClient / AppMetricRpcClient（独立 RPC 防腐层 ACL，位于 gatewayimpl/rpc/）
+  ├─ 1. 异常防腐：捕获外部 RPC 全部异常 → 打带 userId + 下游标识的 ERROR 日志 → 统一包装抛出 SysException(errCode, msg, cause)
+  ├─ 2. 防异常套娃：若捕获到已是 SysException 直接原样抛出，不二次包装
+  └─ 3. 返回值防御：
+        • BugMetric（单对象写算分）：返回 null → Fail-Fast 抛 SysException（绝不兜底 0 Bug 污染数据库总分）
+        • AppMetric（集合接口）：返回 null → 打 WARN 日志并兜底为 Collections.emptyList()，且过滤列表中的 null 元素
+        │
+        ▼
+BugMetricMapper / AppMetricMapper（视为外部三方原始 Dubbo/Feign 客户端，保持不动）
+```
+
+### 5.2 异常分级与错误码约定
+| 场景 | 异常类型 | 推荐系统错误码 | 日志级别 | 预期联动行为 |
+| :--- | :--- | :--- | :--- | :--- |
+| 调用 `BugMetricMapper` 超时/网络/运行时异常 | `SysException`（保留 `cause`） | `RPC_BUG_METRIC_ERROR` | `ERROR`（带堆栈） | Web 经 `GlobalExceptionHandler` 脱敏；定时刷分单人隔离并告警 |
+| `BugMetricMapper` 返回 `null`（空包） | `SysException` | `RPC_BUG_METRIC_EMPTY` | `ERROR` | Fail-Fast 拒绝用假 0 分覆写数据库，保留旧分并告警 |
+| 调用 `AppMetricMapper` 超时/网络/运行时异常 | `SysException`（保留 `cause`） | `RPC_APP_METRIC_ERROR` | `ERROR`（带堆栈） | Web 脱敏；定时刷分单人隔离并告警 |
+| `AppMetricMapper` 返回 `null` | 不抛异常，兜底空列表 | — | `WARN` | 安全视为名下暂无应用，不误报系统故障 |
+
+### 5.3 第 4 块文件改动清单
+| 模块层级 | 新增 / 修改文件（相对路径） | 核心职责 |
+| :--- | :--- | :--- |
+| `craftsman-infrastructure` | 新增：`gatewayimpl/rpc/BugMetricRpcClient.java` | 封装 `BugMetricMapper` 调用，异常转 `SysException`、`null` 返回值 Fail-Fast |
+| `craftsman-infrastructure` | 新增：`gatewayimpl/rpc/AppMetricRpcClient.java` | 封装 `AppMetricMapper` 调用，异常转 `SysException`、`null` 返回值打 `WARN` 兜底空列表并过滤 `null` 项 |
+| `craftsman-infrastructure` | 修改：`gatewayimpl/MetricGatewayImpl.java` | 改为依赖 `BugMetricRpcClient` 与 `AppMetricRpcClient`，保持网关装配逻辑简洁 |
+
+### 5.4 第 4 块单测验收要点
+- **`MetricRpcAntiCorruptionTest`（`craftsman-infrastructure`，JUnit 5）**：
+  - `BugMetricMapper` 正常返回 → `BugMetricRpcClient` 与 `MetricGatewayImpl.getBugMetric` 正确组装返回；
+  - `BugMetricMapper` 抛超时/运行时异常 → 包装抛出 `SysException`（错误码准确且 `getCause()` 保留原始异常）；
+  - `BugMetricMapper` 返回 `null` → Fail-Fast 抛出 `SysException`（不发生套娃包装、不误算 0 分）；
+  - `AppMetricMapper` 正常返回（含掺杂 `null` 元素场景） → 过滤 `null` 后正确组装 `AppMetric`；
+  - `AppMetricMapper` 返回 `null` → 安全兜底返回空列表 / 空 `AppMetric`（不 NPE）；
+  - `AppMetricMapper` 抛超时/运行时异常 → 包装抛出 `SysException`（保留原始 `cause`）。
