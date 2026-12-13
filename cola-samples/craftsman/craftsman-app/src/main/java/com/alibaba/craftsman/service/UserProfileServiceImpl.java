@@ -5,6 +5,7 @@ import com.alibaba.cola.dto.MultiResponse;
 import com.alibaba.cola.dto.Response;
 import com.alibaba.cola.dto.SingleResponse;
 import com.alibaba.craftsman.api.UserProfileServiceI;
+import com.alibaba.craftsman.command.RefreshAllScoreCmdExe;
 import com.alibaba.craftsman.command.RefreshScoreCmdExe;
 import com.alibaba.craftsman.command.UserProfileAddCmdExe;
 import com.alibaba.craftsman.command.UserProfileUpdateCmdExe;
@@ -36,6 +37,8 @@ public class UserProfileServiceImpl implements UserProfileServiceI{
     private UserProfileGetQryExe userProfileGetQryExe;
     @Resource
     private UserProfileListQryExe userProfileListQryExe;
+    @Resource
+    private RefreshAllScoreCmdExe refreshAllScoreCmdExe;
 
 
     @Override
@@ -65,6 +68,6 @@ public class UserProfileServiceImpl implements UserProfileServiceI{
 
     @Override
     public SingleResponse<RefreshAllScoreCO> refreshAllScore(RefreshAllScoreCmd cmd) {
-        return null;
+        return refreshAllScoreCmdExe.execute(cmd);
     }
 }

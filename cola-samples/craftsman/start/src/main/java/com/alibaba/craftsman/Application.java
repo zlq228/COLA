@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * Spring Boot Starter
@@ -13,6 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  * @author Frank Zhang
  */
+@EnableScheduling
 @SpringBootApplication(scanBasePackages = {"com.alibaba.craftsman","com.alibaba.cola"})
 @MapperScan("com.alibaba.craftsman.gatewayimpl.database")
 @Slf4j
