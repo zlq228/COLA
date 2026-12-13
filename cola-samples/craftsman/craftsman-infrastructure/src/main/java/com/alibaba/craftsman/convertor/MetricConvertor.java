@@ -2,6 +2,7 @@ package com.alibaba.craftsman.convertor;
 
 
 import com.alibaba.craftsman.domain.metrics.MetricItem;
+import com.alibaba.craftsman.domain.valueobject.MetricRecord;
 import com.alibaba.craftsman.gatewayimpl.database.dataobject.MetricDO;
 
 /**
@@ -18,6 +19,21 @@ public class MetricConvertor{
         metricDO.setCreator("test");
         metricDO.setModifier("test");
         return metricDO;
+    }
+
+    public static MetricRecord toMetricRecord(MetricDO metricDO) {
+        if (metricDO == null) {
+            return null;
+        }
+        MetricRecord metricRecord = new MetricRecord();
+        metricRecord.setId(metricDO.getId());
+        metricRecord.setUserId(metricDO.getUserId());
+        metricRecord.setMainMetric(metricDO.getMainMetric());
+        metricRecord.setSubMetric(metricDO.getSubMetric());
+        metricRecord.setMetricItemJson(metricDO.getMetricItem());
+        metricRecord.setCreator(metricDO.getCreator());
+        metricRecord.setModifier(metricDO.getModifier());
+        return metricRecord;
     }
 
 }

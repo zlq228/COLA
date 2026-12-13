@@ -3,21 +3,19 @@ package com.alibaba.craftsman.gatewayimpl;
 import com.alibaba.craftsman.common.event.DomainEventPublisher;
 import com.alibaba.craftsman.convertor.MetricConvertor;
 import com.alibaba.craftsman.domain.gateway.MetricGateway;
-import com.alibaba.craftsman.domain.metrics.MainMetricType;
-import com.alibaba.craftsman.domain.metrics.MetricItem;
-import com.alibaba.craftsman.domain.metrics.SubMetric;
-import com.alibaba.craftsman.domain.metrics.SubMetricType;
+import com.alibaba.craftsman.domain.metrics.*;
 import com.alibaba.craftsman.domain.metrics.appquality.AppMetric;
 import com.alibaba.craftsman.domain.metrics.appquality.AppMetricItem;
 import com.alibaba.craftsman.domain.metrics.devquality.BugMetric;
 import com.alibaba.craftsman.domain.metrics.devquality.BugMetricItem;
 import com.alibaba.craftsman.domain.metrics.techcontribution.*;
 import com.alibaba.craftsman.domain.metrics.techinfluence.*;
+import com.alibaba.craftsman.domain.valueobject.MetricRecord;
 import com.alibaba.craftsman.dto.domainevent.MetricItemCreatedEvent;
 import com.alibaba.craftsman.gatewayimpl.database.MetricMapper;
 import com.alibaba.craftsman.gatewayimpl.database.dataobject.MetricDO;
-import com.alibaba.craftsman.gatewayimpl.rpc.AppMetricMapper;
-import com.alibaba.craftsman.gatewayimpl.rpc.BugMetricMapper;
+import com.alibaba.craftsman.gatewayimpl.rpc.AppMetricRpcClient;
+import com.alibaba.craftsman.gatewayimpl.rpc.BugMetricRpcClient;
 import com.alibaba.craftsman.gatewayimpl.rpc.dataobject.AppMetricDO;
 import com.alibaba.craftsman.gatewayimpl.rpc.dataobject.BugMetricDO;
 import lombok.extern.slf4j.Slf4j;
@@ -42,13 +40,13 @@ public class MetricGatewayImpl implements MetricGateway {
     private MetricMapper metricMapper;
 
     @Resource
-    private BugMetricMapper bugMetricMapper;
-
-    @Resource
-    private AppMetricMapper appMetricMapper;
-
-    @Resource
     private DomainEventPublisher domainEventPublisher;
+
+    @Resource
+    private BugMetricRpcClient bugMetricRpcClient;
+
+    @Resource
+    private AppMetricRpcClient appMetricRpcClient;
 
 
     @Override
@@ -135,7 +133,7 @@ public class MetricGatewayImpl implements MetricGateway {
 
     @Override
     public BugMetric getBugMetric(String userId){
-        BugMetricDO bugMetricDO = bugMetricMapper.getByUserId(userId);
+        BugMetricDO bugMetricDO = bugMetricRpcClient.getByUserId(userId);
         BugMetricItem bugMetricItem = new BugMetricItem(bugMetricDO.getBugCount(), bugMetricDO.getCheckInCodeCount());
         BugMetric bugMetric = new BugMetric();
         bugMetric.addMetricItem(bugMetricItem);
@@ -144,7 +142,7 @@ public class MetricGatewayImpl implements MetricGateway {
 
     @Override
     public AppMetric getAppMetric(String userId){
-        List<AppMetricDO> appMetricDOList = appMetricMapper.listByUserId(userId);
+        List<AppMetricDO> appMetricDOList = appMetricRpcClient.listByUserId(userId);
         AppMetric appMetric = new AppMetric();
         appMetricDOList.forEach(appMetricDO -> {
             AppMetricItem appMetricItem = new AppMetricItem();
@@ -157,5 +155,11 @@ public class MetricGatewayImpl implements MetricGateway {
     @Override
     public void delete(String id, String operator) {
         metricMapper.delete(id, operator);
+    }
+
+    @Override
+    public MetricRecord getById(String id) {
+        MetricDO metricDO = metricMapper.getById(id);
+        return MetricConvertor.toMetricRecord(metricDO);
     }
 }

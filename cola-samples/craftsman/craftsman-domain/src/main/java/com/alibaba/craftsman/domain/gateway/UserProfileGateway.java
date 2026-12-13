@@ -1,6 +1,9 @@
 package com.alibaba.craftsman.domain.gateway;
 
 import com.alibaba.craftsman.domain.user.UserProfile;
+import com.alibaba.craftsman.domain.valueobject.UserIdCursor;
+
+import java.util.List;
 
 /**
  * UserProfileGateway
@@ -12,4 +15,5 @@ public interface UserProfileGateway {
     void create(UserProfile userProfile);
     void update(UserProfile userProfile);
     UserProfile getByUserId(String userId);
+    List<UserIdCursor> listUserIdsAfterId(long lastId, int batchSize);
 }

@@ -5,12 +5,14 @@ import com.alibaba.cola.dto.MultiResponse;
 import com.alibaba.cola.dto.Response;
 import com.alibaba.cola.dto.SingleResponse;
 import com.alibaba.craftsman.api.UserProfileServiceI;
+import com.alibaba.craftsman.command.RefreshAllScoreCmdExe;
 import com.alibaba.craftsman.command.RefreshScoreCmdExe;
 import com.alibaba.craftsman.command.UserProfileAddCmdExe;
 import com.alibaba.craftsman.command.UserProfileUpdateCmdExe;
 import com.alibaba.craftsman.command.query.UserProfileGetQryExe;
 import com.alibaba.craftsman.command.query.UserProfileListQryExe;
 import com.alibaba.craftsman.dto.*;
+import com.alibaba.craftsman.dto.clientobject.RefreshAllScoreCO;
 import com.alibaba.craftsman.dto.clientobject.UserProfileCO;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +37,8 @@ public class UserProfileServiceImpl implements UserProfileServiceI{
     private UserProfileGetQryExe userProfileGetQryExe;
     @Resource
     private UserProfileListQryExe userProfileListQryExe;
+    @Resource
+    private RefreshAllScoreCmdExe refreshAllScoreCmdExe;
 
 
     @Override
@@ -60,5 +64,10 @@ public class UserProfileServiceImpl implements UserProfileServiceI{
     @Override
     public MultiResponse<UserProfileCO> listUserProfileBy(UserProfileListQry qry) {
         return userProfileListQryExe.execute(qry);
+    }
+
+    @Override
+    public SingleResponse<RefreshAllScoreCO> refreshAllScore(RefreshAllScoreCmd cmd) {
+        return refreshAllScoreCmdExe.execute(cmd);
     }
 }

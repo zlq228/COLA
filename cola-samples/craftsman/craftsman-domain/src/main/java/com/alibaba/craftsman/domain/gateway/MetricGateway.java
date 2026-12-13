@@ -4,6 +4,7 @@ import com.alibaba.craftsman.domain.metrics.MetricItem;
 import com.alibaba.craftsman.domain.metrics.SubMetric;
 import com.alibaba.craftsman.domain.metrics.appquality.AppMetric;
 import com.alibaba.craftsman.domain.metrics.devquality.BugMetric;
+import com.alibaba.craftsman.domain.valueobject.MetricRecord;
 
 import java.util.List;
 
@@ -20,4 +21,5 @@ public interface MetricGateway {
     BugMetric getBugMetric(String userId);
     AppMetric getAppMetric(String userId);
     void delete(String id, String operator);
+    MetricRecord getById(String id);
 }

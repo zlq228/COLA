@@ -12,6 +12,7 @@ import com.alibaba.craftsman.domain.metrics.appquality.AppMetric;
 import com.alibaba.craftsman.domain.metrics.devquality.BugMetric;
 import com.alibaba.craftsman.domain.metrics.techinfluence.OpenSourceMetricItem;
 import com.alibaba.craftsman.domain.metrics.techinfluence.OpenSourceRoleEnum;
+import com.alibaba.craftsman.domain.valueobject.MetricRecord;
 import com.alibaba.craftsman.dto.OpenSourceMetricAddCmd;
 import com.alibaba.craftsman.dto.OpenSourceMetricQry;
 import com.alibaba.craftsman.dto.clientobject.OpenSourceMetricCO;
@@ -44,6 +45,7 @@ public class OpenSourceMetricExeTest {
             @Override public BugMetric getBugMetric(String userId) { return null; }
             @Override public AppMetric getAppMetric(String userId) { return null; }
             @Override public void delete(String metricId, String userId) { }
+            @Override public MetricRecord getById(String id) { return null; }
         };
 
         OpenSourceMetricAddCmdExe cmdExe = new OpenSourceMetricAddCmdExe();

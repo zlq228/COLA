@@ -11,6 +11,11 @@ package com.alibaba.craftsman.gatewayimpl.database.dataobject;
 public class UserProfileDO extends BaseDO{
 
     /**
+     * 主键
+     */
+    private Long id;
+
+    /**
      * 域账号
      */
     private String userId;
@@ -64,6 +69,14 @@ public class UserProfileDO extends BaseDO{
      * checkin代码量
      */
     private double checkinCodeQuantity;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getUserId() {
         return userId;
